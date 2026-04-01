@@ -1,0 +1,88 @@
+{
+  "bridgefire": {
+    "version": "v1",
+    "instance_id": "default",
+    "enabled": true,
+    "workspace_root": "~/.openclaw/workspace"
+  },
+  "paths": {
+    "state_root": "~/.openclaw/workspace/bridgefire/state",
+    "workflows_root": "~/.openclaw/workspace/bridgefire/config/workflows",
+    "logs_root": "~/.openclaw/workspace/bridgefire/logs",
+    "tmp_root": "~/.openclaw/workspace/bridgefire/tmp"
+  },
+  "agents": {
+    "roles_file": "~/.openclaw/workspace/bridgefire/config/agents.default.json"
+  },
+  "capacity": {
+    "defaults": {
+      "retry_backoff_seconds": 300
+    },
+    "limits": {
+      "lane:copy": 4,
+      "lane:review": 2,
+      "lane:publish": 1,
+      "lane:analysis": 2
+    }
+  },
+  "memory": {
+    "enabled": true,
+    "scopes": {
+      "agent": true,
+      "group": true,
+      "user": true,
+      "workflow": true,
+      "system": true
+    },
+    "dedupe": {
+      "enabled": true,
+      "key_fields": ["type", "content"]
+    },
+    "promotion": {
+      "enabled": true,
+      "min_occurrences": 3
+    }
+  },
+  "dispatch": {
+    "mode": "sessions_send",
+    "reply_capture": true,
+    "timeout_recovery": true,
+    "auto_resume": true,
+    "max_inflight_per_task": 1,
+    "timeout_seconds_default": 1800
+  },
+  "workflows": {
+    "default_workflow": "demo-content-workflow",
+    "registry": {
+      "demo-content-workflow": {
+        "path": "~/.openclaw/workspace/bridgefire/config/workflows/demo-content-workflow.json",
+        "enabled": true
+      }
+    }
+  },
+  "supervisor": {
+    "enabled": true,
+    "poll_interval_seconds": 300,
+    "auto_repair": true,
+    "auto_resume_recoverable": true,
+    "check_waiting_reply": true
+  },
+  "guards": {
+    "dedupe_content": {
+      "enabled": true,
+      "mode": "block"
+    },
+    "dedupe_image": {
+      "enabled": true,
+      "mode": "block"
+    },
+    "cleanup_required": {
+      "enabled": true,
+      "mode": "block"
+    },
+    "required_fields_gate": {
+      "enabled": true,
+      "mode": "block"
+    }
+  }
+}

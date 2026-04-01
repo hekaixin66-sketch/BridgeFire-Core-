@@ -1,0 +1,53 @@
+{
+  "name": "bridgefire-core",
+  "version": "0.1.0-preview.1",
+  "displayName": "BridgeFire Core",
+  "description": "Generic long-running workflow orchestration runtime for OpenClaw, including task/event reduction, distributed memory, supervisor recovery, tool-intent bridging, and config-driven workflow specs.",
+  "entry": "scripts/orchestrator.py",
+  "kind": "plugin",
+  "capabilities": {
+    "workflow_runtime": true,
+    "distributed_memory": true,
+    "supervisor": true,
+    "validators": true,
+    "init": true,
+    "doctor": true
+  },
+  "bundled": {
+    "schemas": [
+      "schemas/workflow.schema.v1.json",
+      "schemas/config.schema.v1.json"
+    ],
+    "templates": [
+      "templates/agents.default.json",
+      "templates/bridgefire.config.default.json",
+      "templates/task.template.v1.json"
+    ],
+    "examples": [
+      "examples/demo-content-workflow.json",
+      "examples/review-pipeline-workflow.json"
+    ],
+    "scripts": [
+      "scripts/append_event.py",
+      "scripts/apply_intent_result.py",
+      "scripts/assemble_release.py",
+      "scripts/capture_memory_candidates.py",
+      "scripts/create_task.py",
+      "scripts/dispatch_adapter.py",
+      "scripts/doctor_bridgefire.py",
+      "scripts/enqueue_intent.py",
+      "scripts/ingest_state_block.py",
+      "scripts/init_bridgefire.sh",
+      "scripts/memory_write.py",
+      "scripts/orchestrator.py",
+      "scripts/reduce_task.py",
+      "scripts/state_block_normalizer.py",
+      "scripts/validate_config.py",
+      "scripts/validate_workflow_spec.py",
+      "scripts/write_intent_result.py"
+    ]
+  },
+  "compatibility": {
+    "openclaw": ">=0.1.0"
+  }
+}

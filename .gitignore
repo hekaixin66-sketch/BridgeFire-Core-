@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+release/
+
+review_extract_plugin/
+review_extract_skill/
+review_runtime*/
+
+plugin/tests/
+
+bridgefire-core-plugin-v*.zip
+bridgefire-core-skill-v*.zip

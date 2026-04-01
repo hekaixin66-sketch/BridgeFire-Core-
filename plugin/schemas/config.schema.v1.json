@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bridgefire.dev/schemas/config.schema.v1.json",
+  "title": "BridgeFire Config Schema v1",
+  "type": "object",
+  "required": ["bridgefire", "paths", "agents", "capacity", "memory", "dispatch", "workflows", "supervisor", "guards"],
+  "properties": {
+    "bridgefire": { "$ref": "#/definitions/bridgefire" },
+    "paths": { "$ref": "#/definitions/paths" },
+    "agents": { "$ref": "#/definitions/agents" },
+    "capacity": { "$ref": "#/definitions/capacity" },
+    "memory": { "$ref": "#/definitions/memory" },
+    "dispatch": { "$ref": "#/definitions/dispatch" },
+    "workflows": { "$ref": "#/definitions/workflows" },
+    "supervisor": { "$ref": "#/definitions/supervisor" },
+    "guards": { "$ref": "#/definitions/guards" }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "bridgefire": {
+      "type": "object",
+      "required": ["version", "instance_id", "enabled", "workspace_root"],
+      "properties": {
+        "version": { "type": "string", "enum": ["v1"] },
+        "instance_id": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean" },
+        "workspace_root": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "paths": {
+      "type": "object",
+      "required": ["state_root", "workflows_root", "logs_root", "tmp_root"],
+      "properties": {
+        "state_root": { "type": "string", "minLength": 1 },
+        "workflows_root": { "type": "string", "minLength": 1 },
+        "logs_root": { "type": "string", "minLength": 1 },
+        "tmp_root": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "agents": {
+      "type": "object",
+      "required": ["roles_file"],
+      "properties": {
+        "roles_file": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "capacity": {
+      "type": "object",
+      "required": ["defaults", "limits"],
+      "properties": {
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "retry_backoff_seconds": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "memory": {
+      "type": "object",
+      "required": ["enabled", "scopes", "dedupe", "promotion"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "scopes": {
+          "type": "object",
+          "required": ["agent", "group", "user", "workflow", "system"],
+          "properties": {
+            "agent": { "type": "boolean" },
+            "group": { "type": "boolean" },
+            "user": { "type": "boolean" },
+            "workflow": { "type": "boolean" },
+            "system": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "dedupe": {
+          "type": "object",
+          "required": ["enabled", "key_fields"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "key_fields": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        },
+        "promotion": {
+          "type": "object",
+          "required": ["enabled", "min_occurrences"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "min_occurrences": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "dispatch": {
+      "type": "object",
+      "required": ["mode", "reply_capture", "timeout_recovery", "auto_resume", "max_inflight_per_task", "timeout_seconds_default"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["sessions_send", "message", "custom"] },
+        "reply_capture": { "type": "boolean" },
+        "timeout_recovery": { "type": "boolean" },
+        "auto_resume": { "type": "boolean" },
+        "max_inflight_per_task": { "type": "integer", "minimum": 1 },
+        "timeout_seconds_default": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "workflows": {
+      "type": "object",
+      "required": ["default_workflow", "registry"],
+      "properties": {
+        "default_workflow": { "type": "string", "minLength": 1 },
+        "registry": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["path", "enabled"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "enabled": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "supervisor": {
+      "type": "object",
+      "required": ["enabled", "poll_interval_seconds", "auto_repair", "auto_resume_recoverable", "check_waiting_reply"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "poll_interval_seconds": { "type": "integer", "minimum": 1 },
+        "auto_repair": { "type": "boolean" },
+        "auto_resume_recoverable": { "type": "boolean" },
+        "check_waiting_reply": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "guards": {
+      "type": "object",
+      "required": ["dedupe_content", "dedupe_image", "cleanup_required", "required_fields_gate"],
+      "properties": {
+        "dedupe_content": { "$ref": "#/definitions/guard_config" },
+        "dedupe_image": { "$ref": "#/definitions/guard_config" },
+        "cleanup_required": { "$ref": "#/definitions/guard_config" },
+        "required_fields_gate": { "$ref": "#/definitions/guard_config" }
+      },
+      "additionalProperties": { "$ref": "#/definitions/guard_config" }
+    },
+    "guard_config": {
+      "type": "object",
+      "required": ["enabled", "mode"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["block", "warn", "observe"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}

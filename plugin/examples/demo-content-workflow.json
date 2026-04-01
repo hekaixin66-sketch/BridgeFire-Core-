@@ -1,0 +1,143 @@
+{
+  "workflow_type": "demo-content-workflow",
+  "version": "v1",
+  "display_name": "Demo Content Workflow",
+  "description": "A generic workflow demonstrating draft, review, publish submit, and publish verify stages.",
+  "entry_stage": "draft",
+  "defaults": {
+    "timeout_seconds": 1800,
+    "retry_backoff_seconds": 300,
+    "max_retries": 2,
+    "lane": "default"
+  },
+  "stages": [
+    {
+      "id": "draft",
+      "label": "Draft",
+      "agent_role": "writer",
+      "lane": "copy",
+      "timeout_seconds": 1800,
+      "required_fields": ["task_id", "task_stage=draft_done", "content"],
+      "success_events": ["draft_done"],
+      "failure_events": ["draft_failed"],
+      "input_artifacts": ["brief"],
+      "output_artifacts": ["draft"],
+      "instruction_template": "Generate a first draft based on the task brief.",
+      "guards": ["required_fields_gate"],
+      "memory_reads": ["workflow", "system"],
+      "memory_writes": ["workflow"]
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "agent_role": "reviewer",
+      "lane": "review",
+      "timeout_seconds": 1200,
+      "required_fields": ["task_id", "task_stage=review_passed"],
+      "success_events": ["review_passed"],
+      "failure_events": ["review_failed"],
+      "input_artifacts": ["draft"],
+      "output_artifacts": ["review"],
+      "instruction_template": "Review the generated draft and either approve or reject it.",
+      "guards": ["required_fields_gate"],
+      "memory_reads": ["workflow"],
+      "memory_writes": ["workflow"]
+    },
+    {
+      "id": "publish_submit",
+      "label": "Publish Submit",
+      "agent_role": "publisher",
+      "lane": "publish",
+      "timeout_seconds": 2400,
+      "required_fields": ["task_id", "task_stage=publish_submit_succeeded", "publish_status", "job_id"],
+      "success_events": ["publish_submit_succeeded"],
+      "failure_events": ["publish_submit_failed"],
+      "input_artifacts": ["draft"],
+      "output_artifacts": ["publish"],
+      "instruction_template": "Submit the approved content to the target publishing channel or system. For async-capable providers, this stage should return a job_id and only represent submission success, not final business success.",
+      "guards": ["required_fields_gate"],
+      "memory_reads": ["workflow"],
+      "memory_writes": ["workflow"]
+    },
+    {
+      "id": "publish_verify",
+      "label": "Publish Verify",
+      "agent_role": "publisher",
+      "lane": "publish",
+      "timeout_seconds": 1800,
+      "required_fields": ["task_id", "task_stage=publish_verify_passed", "publish_status", "note_id", "note_url", "verify_status", "cleanup_status"],
+      "success_events": ["publish_verify_passed"],
+      "failure_events": ["publish_verify_failed"],
+      "input_artifacts": ["publish"],
+      "output_artifacts": ["publish"],
+      "instruction_template": "Verify the final publish result using structured status checks. If the provider supports async publish, poll job status first, then run publish verification, and only pass when final entity fields and verification status are resolved.",
+      "guards": ["cleanup_required", "required_fields_gate"],
+      "memory_reads": ["workflow"],
+      "memory_writes": ["workflow"]
+    }
+  ],
+  "transitions": [
+    { "from": "draft", "on": "draft_done", "to": "review" },
+    { "from": "review", "on": "review_passed", "to": "publish_submit" },
+    { "from": "publish_submit", "on": "publish_submit_succeeded", "to": "publish_verify" },
+    { "from": "publish_verify", "on": "publish_verify_passed", "to": "completed" }
+  ],
+  "guards": {
+    "required_fields_gate": {
+      "type": "required_fields_gate",
+      "enabled": true,
+      "mode": "block"
+    },
+    "cleanup_required": {
+      "type": "cleanup_required",
+      "enabled": true,
+      "mode": "block"
+    }
+  },
+  "memory_policy": {
+    "read_order": ["workflow", "system"],
+    "write_back": {
+      "workflow": true,
+      "system": false
+    },
+    "promote_rules": {
+      "workflow_to_system": {
+        "enabled": true,
+        "min_occurrences": 3
+      }
+    },
+    "dedupe": {
+      "enabled": true,
+      "key_fields": ["type", "content"]
+    }
+  },
+  "dispatch_policy": {
+    "mode": "sessions_send",
+    "reply_capture": true,
+    "timeout_recovery": true,
+    "auto_resume": true,
+    "max_inflight_per_task": 1,
+    "intent_bridge": {
+      "enabled": true,
+      "tool": "sessions_send"
+    }
+  },
+  "artifacts_schema": {
+    "brief": {
+      "type": "object",
+      "fields": ["topic", "goal", "constraints"]
+    },
+    "draft": {
+      "type": "object",
+      "fields": ["title", "content"]
+    },
+    "review": {
+      "type": "object",
+      "fields": ["status", "comments"]
+    },
+    "publish": {
+      "type": "object",
+      "fields": ["publish_status", "note_id", "note_url", "cleanup_status"]
+    }
+  }
+}

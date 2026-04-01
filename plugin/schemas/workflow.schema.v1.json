@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bridgefire.dev/schemas/workflow.schema.v1.json",
+  "title": "BridgeFire Workflow Spec v1",
+  "type": "object",
+  "required": ["workflow_type", "version", "entry_stage", "stages", "transitions"],
+  "properties": {
+    "workflow_type": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "enum": ["v1"] },
+    "display_name": { "type": "string" },
+    "description": { "type": "string" },
+    "entry_stage": { "type": "string", "minLength": 1 },
+    "defaults": { "$ref": "#/definitions/defaults" },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/stage" }
+    },
+    "transitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/transition" }
+    },
+    "guards": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/guard" }
+    },
+    "memory_policy": { "$ref": "#/definitions/memory_policy" },
+    "dispatch_policy": { "$ref": "#/definitions/dispatch_policy" },
+    "artifacts_schema": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/artifact_schema" }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "timeout_seconds": { "type": "integer", "minimum": 1 },
+        "retry_backoff_seconds": { "type": "integer", "minimum": 0 },
+        "max_retries": { "type": "integer", "minimum": 0 },
+        "lane": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "stage": {
+      "type": "object",
+      "required": ["id", "agent_role", "required_fields"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "agent_role": { "type": "string", "minLength": 1 },
+        "lane": { "type": "string" },
+        "timeout_seconds": { "type": "integer", "minimum": 1 },
+        "required_fields": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "success_events": { "type": "array", "items": { "type": "string" } },
+        "failure_events": { "type": "array", "items": { "type": "string" } },
+        "input_artifacts": { "type": "array", "items": { "type": "string" } },
+        "output_artifacts": { "type": "array", "items": { "type": "string" } },
+        "instruction_template": { "type": "string" },
+        "guards": { "type": "array", "items": { "type": "string" } },
+        "memory_reads": { "type": "array", "items": { "type": "string", "enum": ["agent", "group", "user", "workflow", "system"] } },
+        "memory_writes": { "type": "array", "items": { "type": "string", "enum": ["agent", "group", "user", "workflow", "system"] } },
+        "retry": { "$ref": "#/definitions/retry_policy" }
+      },
+      "additionalProperties": false
+    },
+    "retry_policy": {
+      "type": "object",
+      "properties": {
+        "max_retries": { "type": "integer", "minimum": 0 },
+        "backoff_seconds": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "required": ["from", "on", "to"],
+      "properties": {
+        "from": { "type": "string" },
+        "on": { "type": "string" },
+        "to": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "guard": {
+      "type": "object",
+      "required": ["type", "enabled", "mode"],
+      "properties": {
+        "type": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["block", "warn", "observe"] },
+        "scope": { "type": "string" },
+        "config": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "memory_policy": {
+      "type": "object",
+      "properties": {
+        "read_order": { "type": "array", "items": { "type": "string", "enum": ["agent", "group", "user", "workflow", "system"] } },
+        "write_back": {
+          "type": "object",
+          "properties": {
+            "agent": { "type": "boolean" },
+            "group": { "type": "boolean" },
+            "user": { "type": "boolean" },
+            "workflow": { "type": "boolean" },
+            "system": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "promote_rules": { "type": "object" },
+        "dedupe": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "key_fields": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "dispatch_policy": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["sessions_send", "message", "custom"] },
+        "reply_capture": { "type": "boolean" },
+        "timeout_recovery": { "type": "boolean" },
+        "auto_resume": { "type": "boolean" },
+        "max_inflight_per_task": { "type": "integer", "minimum": 1 },
+        "intent_bridge": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "tool": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "artifact_schema": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["object", "array", "string", "number", "boolean"] },
+        "fields": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

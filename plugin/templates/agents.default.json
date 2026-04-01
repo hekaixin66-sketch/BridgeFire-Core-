@@ -1,0 +1,29 @@
+{
+  "roles": {
+    "writer": {
+      "agent_id": "writer-agent",
+      "account_id": "default",
+      "session_key_pattern": "agent:writer-agent:{channel}:group:{group_id}"
+    },
+    "reviewer": {
+      "agent_id": "reviewer-agent",
+      "account_id": "default",
+      "session_key_pattern": "agent:reviewer-agent:{channel}:group:{group_id}"
+    },
+    "publisher": {
+      "agent_id": "publisher-agent",
+      "account_id": "default",
+      "session_key_pattern": "agent:publisher-agent:{channel}:group:{group_id}"
+    },
+    "analyst": {
+      "agent_id": "analyst-agent",
+      "account_id": "default",
+      "session_key_pattern": "agent:analyst-agent:{channel}:group:{group_id}"
+    },
+    "coordinator": {
+      "agent_id": "main",
+      "account_id": "default",
+      "session_key_pattern": "agent:main:{channel}:group:{group_id}"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "task_id": "task_YYYYMMDD_001",
+  "workflow_type": "demo-content-workflow",
+  "channel": "feishu",
+  "group_id": "group_xxx",
+  "user_id": "user_xxx",
+  "topic": "Example Topic",
+  "goal": "Run a generic BridgeFire workflow",
+  "created_at": "2026-03-31T00:00:00+08:00",
+  "updated_at": "2026-03-31T00:00:00+08:00",
+  "status": {
+    "workflow": "created",
+    "current_stage": "draft",
+    "draft": "pending",
+    "review": "pending",
+    "publish_submit": "pending",
+    "publish_verify": "pending",
+    "publish": "pending",
+    "retrospective": "pending"
+  },
+  "runtime": {
+    "dispatch_status": "idle",
+    "target_agent": null,
+    "target_session_key": null,
+    "inflight_event_id": null,
+    "leased_until": null,
+    "last_dispatched_at": null,
+    "last_heartbeat_at": null,
+    "last_completed_stage": null,
+    "capacity": {}
+  },
+  "scheduler": {
+    "priority": 50,
+    "lane": "default",
+    "run_after": null,
+    "deadline_at": null,
+    "retry_count": 0,
+    "max_retries": 3,
+    "retry_backoff_seconds": 300,
+    "timeout_seconds": 1800,
+    "attempt": 0
+  },
+  "artifacts": {
+    "brief": {
+      "topic": null,
+      "goal": null,
+      "constraints": []
+    },
+    "draft": {
+      "title": null,
+      "content": null,
+      "tags": []
+    },
+    "review": {
+      "status": null,
+      "comments": []
+    },
+    "publish": {
+      "job_id": null,
+      "publish_status": null,
+      "note_id": null,
+      "note_url": null,
+      "feed_id": null,
+      "xsec_token": null,
+      "verify_status": null,
+      "verify_reason": null,
+      "cleanup_status": null,
+      "cleanup_paths": []
+    }
+  },
+  "memory_refs": {
+    "user": [],
+    "group": [],
+    "workflow": [],
+    "agent": []
+  },
+  "last_error": null,
+  "blocked_reason": null,
+  "next_run_at": null,
+  "meta": {
+    "source_message_id": null,
+    "version": "v1"
+  }
+}

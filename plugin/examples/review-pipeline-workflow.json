@@ -1,0 +1,119 @@
+{
+  "workflow_type": "review-pipeline-workflow",
+  "version": "v1",
+  "display_name": "Review Pipeline Workflow",
+  "description": "A generic review-centric workflow with draft, review, revise, and finalize stages.",
+  "entry_stage": "draft",
+  "defaults": {
+    "timeout_seconds": 1800,
+    "retry_backoff_seconds": 300,
+    "max_retries": 2,
+    "lane": "default"
+  },
+  "stages": [
+    {
+      "id": "draft",
+      "label": "Draft",
+      "agent_role": "writer",
+      "lane": "copy",
+      "timeout_seconds": 1800,
+      "required_fields": ["task_id", "task_stage=draft_done", "content"],
+      "success_events": ["draft_done"],
+      "failure_events": ["draft_failed"],
+      "input_artifacts": ["brief"],
+      "output_artifacts": ["draft"],
+      "instruction_template": "Produce a first-pass draft from the task brief.",
+      "guards": ["required_fields_gate"],
+      "memory_reads": ["workflow", "system"],
+      "memory_writes": ["workflow"]
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "agent_role": "reviewer",
+      "lane": "review",
+      "timeout_seconds": 1200,
+      "required_fields": ["task_id", "task_stage=review_feedback", "comments"],
+      "success_events": ["review_feedback"],
+      "failure_events": ["review_failed"],
+      "input_artifacts": ["draft"],
+      "output_artifacts": ["review"],
+      "instruction_template": "Review the draft and return structured feedback comments.",
+      "guards": ["required_fields_gate"],
+      "memory_reads": ["workflow"],
+      "memory_writes": ["workflow"]
+    },
+    {
+      "id": "revise",
+      "label": "Revise",
+      "agent_role": "writer",
+      "lane": "copy",
+      "timeout_seconds": 1800,
+      "required_fields": ["task_id", "task_stage=revise_done", "content"],
+      "success_events": ["revise_done"],
+      "failure_events": ["revise_failed"],
+      "input_artifacts": ["draft", "review"],
+      "output_artifacts": ["draft"],
+      "instruction_template": "Revise the draft according to the review comments.",
+      "guards": ["required_fields_gate"],
+      "memory_reads": ["workflow"],
+      "memory_writes": ["workflow"]
+    },
+    {
+      "id": "finalize",
+      "label": "Finalize",
+      "agent_role": "reviewer",
+      "lane": "review",
+      "timeout_seconds": 900,
+      "required_fields": ["task_id", "task_stage=finalize_done"],
+      "success_events": ["finalize_done"],
+      "failure_events": ["finalize_failed"],
+      "input_artifacts": ["draft"],
+      "output_artifacts": ["review"],
+      "instruction_template": "Perform a final approval check and close the workflow.",
+      "guards": ["required_fields_gate"],
+      "memory_reads": ["workflow"],
+      "memory_writes": ["workflow"]
+    }
+  ],
+  "transitions": [
+    { "from": "draft", "on": "draft_done", "to": "review" },
+    { "from": "review", "on": "review_feedback", "to": "revise" },
+    { "from": "revise", "on": "revise_done", "to": "finalize" },
+    { "from": "finalize", "on": "finalize_done", "to": "completed" }
+  ],
+  "guards": {
+    "required_fields_gate": {
+      "type": "required_fields_gate",
+      "enabled": true,
+      "mode": "block"
+    }
+  },
+  "memory_policy": {
+    "read_order": ["workflow", "system"],
+    "write_back": {
+      "workflow": true,
+      "system": false
+    },
+    "dedupe": {
+      "enabled": true,
+      "key_fields": ["type", "content"]
+    }
+  },
+  "dispatch_policy": {
+    "mode": "sessions_send",
+    "reply_capture": true,
+    "timeout_recovery": true,
+    "auto_resume": true,
+    "max_inflight_per_task": 1,
+    "intent_bridge": {
+      "enabled": true,
+      "tool": "sessions_send"
+    }
+  },
+  "artifacts_schema": {
+    "brief": { "type": "object", "fields": ["topic", "goal", "constraints"] },
+    "draft": { "type": "object", "fields": ["title", "content"] },
+    "review": { "type": "object", "fields": ["comments", "status"] }
+  }
+}
